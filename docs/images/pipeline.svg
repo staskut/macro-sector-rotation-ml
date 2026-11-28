@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 430" width="1020" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1020" height="430" fill="#ffffff"/>
+
+  <text x="24" y="34" font-size="17" font-weight="700" fill="#1a1a1a">Pipeline</text>
+  <text x="24" y="54" font-size="12.5" fill="#666666">Each stage writes a file the next one reads, so any stage can be rerun offline from saved data.</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0a6"/>
+    </marker>
+  </defs>
+
+  <!-- Column 1: sources -->
+  <text x="24" y="92" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.5">SOURCES</text>
+  <g>
+    <rect x="24" y="104" width="150" height="46" rx="6" fill="#eef3f8" stroke="#c3d4e4"/>
+    <text x="99" y="126" font-size="12.5" font-weight="600" fill="#1f4e79" text-anchor="middle">Yahoo Finance</text>
+    <text x="99" y="141" font-size="10.5" fill="#5b7795" text-anchor="middle">91,572 daily rows</text>
+
+    <rect x="24" y="160" width="150" height="46" rx="6" fill="#eef3f8" stroke="#c3d4e4"/>
+    <text x="99" y="182" font-size="12.5" font-weight="600" fill="#1f4e79" text-anchor="middle">FRED</text>
+    <text x="99" y="197" font-size="10.5" fill="#5b7795" text-anchor="middle">12 series</text>
+
+    <rect x="24" y="216" width="150" height="46" rx="6" fill="#eef3f8" stroke="#c3d4e4"/>
+    <text x="99" y="238" font-size="12.5" font-weight="600" fill="#1f4e79" text-anchor="middle">Kenneth French</text>
+    <text x="99" y="253" font-size="10.5" fill="#5b7795" text-anchor="middle">6 factors</text>
+  </g>
+
+  <path d="M 180 183 L 212 183" stroke="#9aa0a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: adapters -->
+  <text x="218" y="92" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.5">ADAPTERS</text>
+  <rect x="218" y="104" width="176" height="158" rx="6" fill="#ffffff" stroke="#d6d6d6"/>
+  <text x="306" y="128" font-size="12.5" font-weight="600" fill="#1a1a1a" text-anchor="middle">data/</text>
+  <text x="306" y="150" font-size="11.5" fill="#444444" text-anchor="middle">download, normalise,</text>
+  <text x="306" y="166" font-size="11.5" fill="#444444" text-anchor="middle">validate at the edge</text>
+  <text x="306" y="192" font-size="10.5" fill="#777777" text-anchor="middle">duplicate keys, bad prices</text>
+  <text x="306" y="206" font-size="10.5" fill="#777777" text-anchor="middle">and empty pulls stop the run</text>
+  <rect x="238" y="222" width="136" height="24" rx="4" fill="#f4f4f4"/>
+  <text x="306" y="238" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#333333" text-anchor="middle">data --mode refresh</text>
+
+  <path d="M 400 183 L 432 183" stroke="#9aa0a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: model table -->
+  <text x="438" y="92" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.5">MODEL TABLE</text>
+  <rect x="438" y="104" width="176" height="158" rx="6" fill="#f3f7ee" stroke="#cadbb8"/>
+  <text x="526" y="128" font-size="12.5" font-weight="600" fill="#4a6b23" text-anchor="middle">features/dataset.py</text>
+  <text x="526" y="152" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">3,024 × 97</text>
+  <text x="526" y="169" font-size="11" fill="#5f7a3f" text-anchor="middle">9 sectors × 336 months</text>
+  <text x="526" y="192" font-size="10.5" fill="#777777" text-anchor="middle">82 model inputs</text>
+  <text x="526" y="206" font-size="10.5" fill="#777777" text-anchor="middle">targets joined one month ahead</text>
+  <rect x="458" y="222" width="136" height="24" rx="4" fill="#ecf1e4"/>
+  <text x="526" y="238" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#333333" text-anchor="middle">dataset --mode cached</text>
+
+  <path d="M 620 183 L 652 183" stroke="#9aa0a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Column 4: research -->
+  <text x="658" y="92" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.5">RESEARCH</text>
+  <rect x="658" y="104" width="176" height="158" rx="6" fill="#ffffff" stroke="#d6d6d6"/>
+  <text x="746" y="126" font-size="12" font-weight="600" fill="#1a1a1a" text-anchor="middle">models/train.py</text>
+  <text x="746" y="142" font-size="10.5" fill="#666666" text-anchor="middle">walk-forward, annual refit</text>
+  <line x1="676" y1="152" x2="816" y2="152" stroke="#e8e8e8"/>
+  <text x="746" y="170" font-size="12" font-weight="600" fill="#1a1a1a" text-anchor="middle">backtest/</text>
+  <text x="746" y="186" font-size="10.5" fill="#666666" text-anchor="middle">simulate · attribute</text>
+  <text x="746" y="200" font-size="10.5" fill="#666666" text-anchor="middle">permutation test</text>
+  <rect x="678" y="222" width="136" height="24" rx="4" fill="#f4f4f4"/>
+  <text x="746" y="238" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#333333" text-anchor="middle">research --mode cached</text>
+
+  <path d="M 840 150 L 872 150" stroke="#9aa0a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M 840 216 L 872 216" stroke="#9aa0a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Column 5: outputs -->
+  <text x="878" y="92" font-size="11" font-weight="700" fill="#888888" letter-spacing="0.5">OUTPUT</text>
+  <rect x="878" y="118" width="118" height="64" rx="6" fill="#ffffff" stroke="#d6d6d6"/>
+  <text x="937" y="140" font-size="12" font-weight="600" fill="#1a1a1a" text-anchor="middle">reports/</text>
+  <text x="937" y="156" font-size="10.5" fill="#666666" text-anchor="middle">12 CSV files</text>
+  <text x="937" y="171" font-size="10.5" fill="#999999" text-anchor="middle">not committed</text>
+
+  <rect x="878" y="190" width="118" height="68" rx="6" fill="#fdf6e9" stroke="#e8d5ab"/>
+  <text x="937" y="212" font-size="12" font-weight="600" fill="#8a6414" text-anchor="middle">signals/</text>
+  <text x="937" y="228" font-size="10.5" fill="#8a6414" text-anchor="middle">append-only</text>
+  <text x="937" y="243" font-size="10.5" fill="#a98b3c" text-anchor="middle">committed</text>
+
+  <!-- Forward test row -->
+  <rect x="24" y="300" width="972" height="60" rx="6" fill="#fafafa" stroke="#e4e4e4"/>
+  <text x="44" y="324" font-size="12.5" font-weight="700" fill="#1a1a1a">Forward test</text>
+  <text x="44" y="344" font-size="11.5" fill="#555555">GitHub Actions runs every weekday, records a new completed month once, and commits it. A worker on a machine running IB Gateway polls that record.</text>
+  <rect x="790" y="312" width="186" height="26" rx="4" fill="#f0f0f0"/>
+  <text x="883" y="329" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#333333" text-anchor="middle">signal --mode refresh</text>
+
+  <text x="24" y="392" font-size="11.5" fill="#777777">Every command takes <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#444444">--mode cached</tspan>, which reads saved files and needs no network. After one download every result rebuilds offline.</text>
+  <text x="24" y="412" font-size="11.5" fill="#777777">Parsing is separated from downloading in every adapter, so all 48 tests run against fixtures with no network access.</text>
+</svg>

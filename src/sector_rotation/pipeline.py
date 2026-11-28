@@ -467,6 +467,18 @@ def run_signal(settings: Settings, mode: str, force: bool = False) -> int:
     return 0
 
 
+def run_figures(settings: Settings) -> int:
+    """Render the README charts from the saved reports."""
+
+    from sector_rotation.figures import FIGURE_DIRECTORY, build_figures
+
+    destination = settings.project_root / FIGURE_DIRECTORY
+    written = build_figures(settings.data.results_dir, destination)
+    for path in written:
+        print(f"Wrote {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sector-rotation",
@@ -480,6 +492,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("check-config", help="show and validate configuration")
+    subparsers.add_parser("figures", help="render the README charts")
 
     prices_parser = subparsers.add_parser(
         "prices", help="download or read Yahoo price history"
@@ -519,6 +532,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check-config":
         _print_settings(settings)
         return 0
+    if args.command == "figures":
+        return run_figures(settings)
     if args.command == "prices":
         run_prices(settings, args.mode)
         return 0

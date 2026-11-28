@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 600" width="1020" height="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1020" height="600" fill="#ffffff"/>
+
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0a6"/>
+    </marker>
+    <marker id="ared" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c0504d"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="34" font-size="17" font-weight="700" fill="#1a1a1a">Time splits and the lags that keep the future out</text>
+
+  <!-- ================= PANEL A ================= -->
+  <text x="24" y="72" font-size="13" font-weight="700" fill="#333333">1 · Walk-forward split</text>
+  <text x="24" y="91" font-size="11.5" fill="#777777">Dates are never shuffled, and all nine sectors from one month stay in the same split.</text>
+
+  <rect x="110" y="110" width="520" height="40" rx="4" fill="#dfe7ef" stroke="#b9cbdd"/>
+  <text x="370" y="135" font-size="12.5" font-weight="600" fill="#1f4e79" text-anchor="middle">Training · 1999–2016</text>
+
+  <rect x="630" y="110" width="116" height="40" rx="4" fill="#e9eedf" stroke="#cadbb8"/>
+  <text x="688" y="129" font-size="11.5" font-weight="600" fill="#4a6b23" text-anchor="middle">Validation</text>
+  <text x="688" y="143" font-size="10.5" fill="#5f7a3f" text-anchor="middle">2017–2020</text>
+
+  <rect x="746" y="110" width="172" height="40" rx="4" fill="#f7e9e4" stroke="#e8c4b4"/>
+  <text x="832" y="129" font-size="11.5" font-weight="600" fill="#a0522d" text-anchor="middle">Test · 2021–2026</text>
+  <text x="832" y="143" font-size="10.5" fill="#a0522d" text-anchor="middle">69 months, untouched</text>
+
+  <line x1="110" y1="160" x2="918" y2="160" stroke="#cccccc"/>
+  <g font-size="10.5" fill="#888888" text-anchor="middle">
+    <text x="110" y="176">1999</text>
+    <text x="630" y="176">2017</text>
+    <text x="746" y="176">2021</text>
+    <text x="918" y="176">2026</text>
+  </g>
+
+  <g stroke="#a0522d" stroke-width="1.4">
+    <line x1="775" y1="150" x2="775" y2="190"/>
+    <line x1="804" y1="150" x2="804" y2="190"/>
+    <line x1="833" y1="150" x2="833" y2="190"/>
+    <line x1="862" y1="150" x2="862" y2="190"/>
+    <line x1="891" y1="150" x2="891" y2="190"/>
+  </g>
+  <text x="832" y="206" font-size="10.5" fill="#a0522d" text-anchor="middle">refit every January, on labels that already closed</text>
+
+  <text x="370" y="206" font-size="10.5" fill="#777777" text-anchor="middle">settings chosen on validation, then frozen before the test was scored</text>
+
+  <line x1="24" y1="232" x2="996" y2="232" stroke="#ededed"/>
+
+  <!-- ================= PANEL B ================= -->
+  <text x="24" y="264" font-size="13" font-weight="700" fill="#333333">2 · One decision, and what it is allowed to see</text>
+  <text x="24" y="283" font-size="11.5" fill="#777777">Four moments in time. Everything to the left of the signal is input; everything to the right is outcome.</text>
+
+  <!-- timeline -->
+  <line x1="80" y1="420" x2="950" y2="420" stroke="#333333" stroke-width="1.4"/>
+  <g fill="#333333">
+    <circle cx="200" cy="420" r="5"/>
+    <circle cx="440" cy="420" r="6"/>
+    <circle cx="600" cy="420" r="5"/>
+    <circle cx="880" cy="420" r="5"/>
+  </g>
+
+  <!-- labels under the line -->
+  <g text-anchor="middle">
+    <text x="200" y="446" font-size="11.5" font-weight="600" fill="#1a1a1a">Month M−1 close</text>
+    <text x="200" y="462" font-size="10.5" fill="#777777">macro reference month</text>
+
+    <text x="440" y="446" font-size="11.5" font-weight="700" fill="#1f4e79">Month M close</text>
+    <text x="440" y="462" font-size="10.5" fill="#1f4e79">SIGNAL · features built here</text>
+
+    <text x="600" y="446" font-size="11.5" font-weight="600" fill="#4a6b23">First open of M+1</text>
+    <text x="600" y="462" font-size="10.5" fill="#5f7a3f">BUY the top three</text>
+
+    <text x="880" y="446" font-size="11.5" font-weight="600" fill="#a0522d">First open of M+2</text>
+    <text x="880" y="462" font-size="10.5" fill="#a0522d">SELL · label finally exists</text>
+  </g>
+
+  <!-- macro delay bracket -->
+  <path d="M 200 400 L 200 376 L 440 376 L 440 400" fill="none" stroke="#9aa0a6" stroke-width="1.3"/>
+  <path d="M 212 376 L 428 376" stroke="#9aa0a6" stroke-width="1.3" marker-end="url(#a)"/>
+  <rect x="236" y="340" width="208" height="28" rx="4" fill="#f4f4f4"/>
+  <text x="340" y="358" font-size="11" fill="#444444" text-anchor="middle">macro and factors lag one full month</text>
+
+  <!-- holding period -->
+  <path d="M 600 400 L 600 316 L 880 316 L 880 400" fill="none" stroke="#7b9e3f" stroke-width="1.3"/>
+  <path d="M 612 316 L 868 316" stroke="#7b9e3f" stroke-width="1.3" marker-end="url(#a)"/>
+  <rect x="664" y="294" width="152" height="26" rx="4" fill="#eef3e6"/>
+  <text x="740" y="311" font-size="11" fill="#4a6b23" text-anchor="middle">holding period, open to open</text>
+
+  <!-- the gap that matters -->
+  <rect x="440" y="406" width="160" height="28" fill="#1f4e79" fill-opacity="0.07"/>
+  <text x="520" y="398" font-size="10.5" fill="#1f4e79" text-anchor="middle">one day of slack</text>
+
+  <!-- forbidden arrow -->
+  <path d="M 872 490 L 452 490" stroke="#c0504d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ared)"/>
+  <text x="662" y="510" font-size="11.5" font-weight="600" fill="#c0504d" text-anchor="middle">a label cannot travel backwards</text>
+  <text x="662" y="526" font-size="11" fill="#c0504d" text-anchor="middle">training rows are filtered on exit_date, so a December signal is unusable until February</text>
+
+  <!-- footer notes -->
+  <rect x="24" y="546" width="972" height="40" rx="5" fill="#fafafa" stroke="#e8e8e8"/>
+  <text x="40" y="564" font-size="11" fill="#555555">Buying at the next open rather than the signal close stops the simulation trading at a price that helped build its own signal.</text>
+  <text x="40" y="579" font-size="11" fill="#555555">Imputation and scaling are fitted inside each walk-forward block, so no future median leaks backwards into an earlier prediction.</text>
+</svg>
