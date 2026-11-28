@@ -13,6 +13,7 @@ The result is compared with holding the S&P 500 through `SPY`.
 
 - [Project plan](docs/PLAN.md)
 - [Data sources and column dictionary](docs/DATA.md)
+- [Forward test protocol](docs/FORWARD_TEST.md)
 - [High-level design](docs/HLD.md)
 - [Detailed design](docs/LLD.md)
 
@@ -35,6 +36,7 @@ The first iteration can:
   classifier strategies after costs;
 - test every strategy at five trading-cost levels;
 - separate persistent sector tilt from month-by-month timing;
+- test each timing gap against a shuffled-month null;
 - generate the latest completed-month sector ranking.
 
 ## Quick start
@@ -65,6 +67,9 @@ sector-rotation dataset --mode cached
 
 # Run walk-forward models, simulations, and the latest ranking.
 sector-rotation research --mode cached
+
+# Record the newest completed month for the forward test.
+sector-rotation signal --mode cached
 ```
 
 After the first refresh, the cached commands do not need internet access.
@@ -92,7 +97,13 @@ Generated files are not committed to Git:
 - `reports/cost_sensitivity.csv`: results at 0, 2, 5, 10, and 20 basis points;
 - `reports/holdings_frequency.csv`: how often each sector was held;
 - `reports/tilt_decomposition.csv`: tilt against timing per strategy;
-- `reports/latest_signals.csv`: latest completed-month ranking.
+- `reports/significance.csv`: permutation p-value for each timing gap;
+- `reports/latest_signals.csv`: latest completed-month ranking, one per model.
+
+Forward-test records in `signals/` are committed, unlike everything above.
+They are the point: a prediction is only evidence if it was written down
+before the outcome existed. See the
+[forward test protocol](docs/FORWARD_TEST.md).
 
 The [end-to-end research notebook](notebooks/01_end_to_end_research.ipynb)
 loads these outputs, performs basic exploration, and presents the results.
@@ -224,11 +235,55 @@ Five of those eight ranked below a benchmark that never decided anything.
 Six of the eight strategies would have grown faster by freezing their own
 average sector weights on the first day and never trading again. Momentum and
 ridge lose more than five percentage points a year to their own monthly
-decisions. The classifier is the only method that gains from re-ranking, and
-even there most of its result is tilt: it holds `XLE` in 80% of months and `XLU`
-in 73%, giving those two sectors half the portfolio on average against a neutral
-weight of 11% each. A 2.62-point gain over 69 months with an ROC AUC of 0.54 is
-not distinguishable from luck.
+decisions. The classifier is the only method that gains from re-ranking.
+
+Its 4.93-point lead over `SPY` splits into roughly 2.31 points from holding a
+favourable average mix of sectors and 2.62 points from changing that mix over
+time. Both halves matter, and the timing half is the larger one. The classifier
+does carry a persistent tilt, holding `XLE` in 80% of months and `XLU` in 73%
+against a neutral weight of 11% each, but calling the result mostly tilt would
+be wrong: measured against the benchmark any sector strategy should beat, the
+monthly decisions contributed more than the average mix did.
+
+### Could the timing gain be luck?
+
+`reports/significance.csv` answers this directly with a permutation test. The
+null hypothesis is that a strategy's baskets carry no information about *when*
+they were chosen, so shuffling which month each basket applies to leaves the
+average weights untouched and destroys only the timing.
+
+| Strategy | Timing gap | Null spread | p-value | t |
+|---|---:|---:|---:|---:|
+| Top-three classifier | +3.23% | 3.11% | **0.139** | 1.16 |
+| Classifier without sector identity | +0.42% | 3.07% | 0.421 | 0.19 |
+| Decision tree | -0.12% | 0.83% | 0.561 | -0.09 |
+| Random forest | -1.59% | 3.37% | 0.651 | -0.41 |
+| Ridge | -4.94% | 3.34% | 0.925 | -1.44 |
+| Six-month momentum | -6.47% | 3.67% | 0.958 | -1.64 |
+
+Gaps here are gross of trading costs, which is why the classifier shows 3.23%
+rather than the 2.62% reported after costs. Twenty thousand shuffles per
+strategy.
+
+**About one shuffle in seven beats the classifier's real ordering.** At p = 0.139
+the gain cannot be separated from chance, and the one-standard-error band on the
+annualised timing effect, 2.83% ± 2.44%, includes zero.
+
+This is a failure to reject, not a proof of absence. The point estimate is
+positive and sits at the 86th percentile of the null. But the null's spread is
+3.11 points against an observed 3.23, so a gap near 5 points would be needed for
+significance at this sample size. Sixty-nine months cannot separate a modest
+real effect from noise.
+
+Two further reasons for caution are not captured by any p-value. The classifier
+scored a validation ROC AUC of 0.494, which is below chance, so its apparent
+skill exists only in the test window. And that window was examined repeatedly
+while the method was being built, across eight strategies, which is exactly the
+setting in which the best of several noisy results looks convincing.
+
+The two zero rows in the table above are the method checking itself. A strategy
+that never changes its holdings gives the same answer under every shuffle, so it
+must report a gap of zero and a p-value of one, and both do.
 
 The two zero rows are a check on the method. A strategy that never changes its
 holdings must match its own twin exactly, and both do.
@@ -245,9 +300,25 @@ exposure easy to read: at twenty basis points the no-ticker classifier falls to
 14.45% and drops below the benchmark, while the two low-turnover strategies
 barely move.
 
-The latest completed-month random-forest ranking is dated 30 October 2026. Its
-top three are `XLP`, `XLU`, and `XLK`. This is a research output, not a trade
-recommendation.
+### Latest completed-month ranking
+
+The signal file reports every model rather than one, because the evidence above
+does not justify letting a single model speak for the project. The latest
+completed month is October 2026, signalled on 30 October.
+
+| Model | Top three |
+|---|---|
+| Top-three classifier (headline) | `XLY`, `XLU`, `XLK` |
+| Random forest | `XLP`, `XLU`, `XLK` |
+| Ridge | `XLK`, `XLI`, `XLP` |
+| Decision tree | all nine, through ties |
+
+The four models agree on `XLK` and on nothing else. That disagreement is the
+honest summary of the state of this research: four models given the same 82
+inputs for the same month produce three different baskets. Reporting only one
+of them would hide that.
+
+This is a research output, not a trade recommendation.
 
 ## Data
 

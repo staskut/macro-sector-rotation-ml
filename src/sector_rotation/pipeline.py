@@ -18,6 +18,7 @@ from sector_rotation.features.dataset import build_model_table
 DEFAULT_CONFIG = Path("config/project.toml")
 COST_LEVELS = (0.0, 2.0, 5.0, 10.0, 20.0)
 DEFAULT_COST_BPS = 5.0
+SIGNAL_DIRECTORY = "signals"
 
 
 def _print_settings(settings: Settings) -> None:
@@ -223,14 +224,16 @@ def run_research(settings: Settings, mode: str) -> None:
         holdings_frequency,
         tilt_decomposition,
     )
+    from sector_rotation.backtest.significance import timing_significance
     from sector_rotation.backtest.simulation import (
         performance_summary,
         simulate_top_n,
     )
     from sector_rotation.models.train import (
+        HEADLINE_MODEL,
         evaluate_predictions,
         evaluate_top3_predictions,
-        latest_predictions,
+        latest_predictions_by_model,
         walk_forward_predictions,
         walk_forward_top3_predictions,
     )
@@ -330,7 +333,12 @@ def run_research(settings: Settings, mode: str) -> None:
     )
     frequency = holdings_frequency(monthly) if not monthly.empty else pd.DataFrame()
     tilt = (
-        tilt_decomposition(monthly, sector_returns, cost_bps=5.0)
+        tilt_decomposition(monthly, sector_returns, cost_bps=DEFAULT_COST_BPS)
+        if not monthly.empty
+        else pd.DataFrame()
+    )
+    significance = (
+        timing_significance(monthly, sector_returns)
         if not monthly.empty
         else pd.DataFrame()
     )
@@ -354,7 +362,9 @@ def run_research(settings: Settings, mode: str) -> None:
     _yearly_returns(monthly).to_csv(reports / "yearly_returns.csv", index=False)
     frequency.to_csv(reports / "holdings_frequency.csv", index=False)
     tilt.to_csv(reports / "tilt_decomposition.csv", index=False)
-    latest_predictions(table).to_csv(reports / "latest_signals.csv", index=False)
+    significance.to_csv(reports / "significance.csv", index=False)
+    latest = latest_predictions_by_model(table)
+    latest.to_csv(reports / "latest_signals.csv", index=False)
 
     print("Research run complete")
     print(model_metrics.to_string(index=False))
@@ -375,9 +385,86 @@ def run_research(settings: Settings, mode: str) -> None:
                 ]
             ].to_string(index=False)
         )
+    if not significance.empty:
+        print("\nCould the timing gap be luck? (shuffled-month permutation test)")
+        print(
+            significance[
+                [
+                    "strategy_name",
+                    "observed_timing_gap",
+                    "null_standard_deviation",
+                    "p_value",
+                    "t_statistic",
+                ]
+            ].to_string(index=False)
+        )
     if static_tickers:
         print("Validation-only fixed sectors: " + ", ".join(static_tickers))
+    if not latest.empty:
+        selected = latest[latest["selected_top3"]]
+        print(f"\nLatest completed month: {latest['signal_month'].iloc[0]}")
+        for model_name, group in selected.groupby("model_name"):
+            print(f"  {model_name}: " + ", ".join(group["ticker"]))
+        agreed = set.intersection(
+            *(
+                set(group["ticker"])
+                for _, group in selected.groupby("model_name")
+            )
+        )
+        print(
+            "  every model agrees on: "
+            + (", ".join(sorted(agreed)) if agreed else "nothing")
+        )
+        print(f"  headline model: {HEADLINE_MODEL}")
     print(f"Reports: {reports}")
+
+
+def run_signal(settings: Settings, mode: str, force: bool = False) -> int:
+    """Record the newest completed month's ranking, once.
+
+    Safe to run every day. The month already on disk is never rewritten, so a
+    delayed or repeated scheduled run cannot alter a prediction after the fact.
+    """
+
+    from sector_rotation.signals import (
+        build_signal_record,
+        is_tradable,
+        write_signal,
+    )
+
+    if mode == "refresh" or not settings.data.dataset_file.exists():
+        table = create_dataset(settings, mode)
+    else:
+        table = read_parquet(settings.data.dataset_file)
+
+    record, features = build_signal_record(table)
+    if not is_tradable(record):
+        if not force:
+            print(
+                f"Signal for {record['signal_month']} can no longer be traded: "
+                f"its execution date has passed. Skipping, because backfilling "
+                f"a missed month would turn the forward test into a backtest."
+            )
+            print("Nothing written")
+            return 0
+        record["backfilled"] = True
+        print("WARNING: recording a month whose execution date has passed")
+    directory = settings.project_root / SIGNAL_DIRECTORY
+    written = write_signal(record, features, directory, force=force)
+    if written is None:
+        print(f"Signal for {record['signal_month']} is already recorded")
+        print("Nothing written")
+        return 0
+
+    print(f"Recorded signal for {record['signal_month']} ({record['signal_date']})")
+    print(f"Headline model: {record['headline_model']}")
+    print("Selection: " + ", ".join(record["headline_selection"]))
+    print("Every model agrees on: " + (
+        ", ".join(record["agreed_by_every_model"]) or "nothing"
+    ))
+    print(f"Code commit: {record['code_commit']}")
+    print(f"File: {written}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -407,6 +494,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("data", "download or read all three data sources"),
         ("dataset", "build the combined monthly model table"),
         ("research", "run models, simulations, and latest ranking"),
+        ("signal", "record the newest completed month for the forward test"),
     ):
         command_parser = subparsers.add_parser(command, help=help_text)
         command_parser.add_argument(
@@ -415,6 +503,12 @@ def build_parser() -> argparse.ArgumentParser:
             default="cached",
             help="download new data or use saved source files",
         )
+    signal_parser = subparsers.choices["signal"]
+    signal_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="write a month that is missing even if another month exists",
+    )
     return parser
 
 
@@ -437,6 +531,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "research":
         run_research(settings, args.mode)
         return 0
+    if args.command == "signal":
+        return run_signal(settings, args.mode, force=args.force)
 
     raise AssertionError(f"unhandled command: {args.command}")
 

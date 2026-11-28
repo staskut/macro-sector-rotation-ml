@@ -5,6 +5,7 @@ import pandas as pd
 
 from sector_rotation.models.train import (
     latest_predictions,
+    latest_predictions_by_model,
     training_rows_available_as_of,
     walk_forward_predictions,
     walk_forward_top3_predictions,
@@ -76,6 +77,27 @@ class ModelTests(unittest.TestCase):
 
         self.assertTrue((result["exit_date"] <= pd.Timestamp("2021-01-01")).all())
         self.assertFalse((result["signal_date"] == pd.Timestamp("2020-12-31")).any())
+
+    def test_latest_ranking_supports_the_classifier(self) -> None:
+        result = latest_predictions(sample_model_table(), "logistic_top3")
+
+        self.assertEqual(set(result["score_type"]), {"top3_probability"})
+        self.assertTrue(result["predicted_score"].between(0, 1).all())
+        self.assertEqual(result["selected_top3"].sum(), 3)
+
+    def test_latest_ranking_reports_every_model(self) -> None:
+        result = latest_predictions_by_model(
+            sample_model_table(),
+            model_names=("logistic_top3", "decision_tree"),
+        )
+
+        self.assertEqual(
+            set(result["model_name"]), {"logistic_top3", "decision_tree"}
+        )
+        self.assertEqual(result["signal_date"].nunique(), 1)
+        for _, group in result.groupby("model_name"):
+            self.assertEqual(group["selected_top3"].sum(), 3)
+            self.assertEqual(sorted(group["predicted_rank"])[0], 1)
 
     def test_top3_classifier_returns_probabilities(self) -> None:
         predictions = walk_forward_top3_predictions(sample_model_table())

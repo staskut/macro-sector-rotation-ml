@@ -18,7 +18,7 @@ REQUIRED_SIMULATION_COLUMNS = ("signal_date", "strategy_name", "holdings")
 REQUIRED_RETURN_COLUMNS = ("signal_date", "ticker", "future_return_1m")
 
 
-def _check_columns(frame: pd.DataFrame, required: tuple[str, ...], label: str) -> None:
+def check_columns(frame: pd.DataFrame, required: tuple[str, ...], label: str) -> None:
     missing = sorted(set(required).difference(frame.columns))
     if missing:
         raise ValueError(f"{label} is missing columns: " + ", ".join(missing))
@@ -27,7 +27,7 @@ def _check_columns(frame: pd.DataFrame, required: tuple[str, ...], label: str) -
 def monthly_weights(simulations: pd.DataFrame) -> pd.DataFrame:
     """Expand comma-separated holdings into one equal weight per sector."""
 
-    _check_columns(simulations, REQUIRED_SIMULATION_COLUMNS, "simulations")
+    check_columns(simulations, REQUIRED_SIMULATION_COLUMNS, "simulations")
     rows: list[dict[str, object]] = []
     for record in simulations.to_dict("records"):
         holdings = str(record["holdings"]).split(",")
@@ -119,7 +119,7 @@ def tilt_decomposition(
     again. Any growth above the twin is what monthly re-ranking added.
     """
 
-    _check_columns(sector_returns, REQUIRED_RETURN_COLUMNS, "sector_returns")
+    check_columns(sector_returns, REQUIRED_RETURN_COLUMNS, "sector_returns")
     weights = monthly_weights(simulations)
     if weights.empty:
         return pd.DataFrame()

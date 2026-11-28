@@ -1,0 +1,75 @@
+name: Record forward-test signal
+
+# Runs every weekday rather than once a month on purpose.
+#
+# GitHub's scheduled runs are best effort: they can be delayed under load or
+# skipped entirely, and a monthly cron that misses its slot loses the month.
+# The command decides for itself whether a new completed month is available and
+# writes nothing when it is not, so a daily run is both safe and self-healing.
+# A failed download simply retries tomorrow.
+#
+# Note: GitHub disables scheduled workflows after 60 days without repository
+# activity, and commits pushed by this job may not reset that timer. Watch for
+# the warning email, or trigger the workflow by hand now and then.
+
+on:
+  schedule:
+    # 23:30 UTC, after the US close in both standard and daylight time.
+    - cron: "30 23 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Write a missing month even if another month is recorded"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Never let two runs record the same month at once, and never cancel a run
+# half way through writing a record.
+concurrency:
+  group: forward-test-signal
+  cancel-in-progress: false
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install the project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Download sources and record the signal
+        run: sector-rotation signal --mode refresh ${{ inputs.force && '--force' || '' }}
+
+      - name: Commit the record
+        run: |
+          if [ -z "$(git status --porcelain signals)" ]; then
+            echo "No new signal to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signals
+          month=$(python -c "import json;print(json.load(open('signals/latest.json'))['signal_month'])")
+          git commit -m "Record forward-test signal for ${month}"
+          git push
+
+      - name: Publish the record as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signals
+          path: signals/
+          if-no-files-found: ignore

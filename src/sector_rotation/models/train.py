@@ -18,6 +18,16 @@ from sklearn.tree import DecisionTreeRegressor
 TARGET = "future_excess_return_1m"
 TOP3_TARGET = "is_top3_next_month"
 CATEGORY_FEATURES = ("ticker", "month_of_year")
+CLASSIFIER_MODELS = ("logistic_top3",)
+HEADLINE_MODEL = "logistic_top3"
+# No model earned the right to speak alone, so the signal file reports
+# every one of them and lets any disagreement show.
+LATEST_SIGNAL_MODELS = (
+    "logistic_top3",
+    "random_forest",
+    "decision_tree",
+    "ridge",
+)
 PLANNED_NUMERIC_FEATURES = (
     "return_21d",
     "return_63d",
@@ -466,15 +476,9 @@ def evaluate_top3_predictions(predictions: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def latest_predictions(
-    model_table: pd.DataFrame,
-    model_name: str = "random_forest",
-) -> pd.DataFrame:
-    """Train on every labeled past row and rank the newest signal month."""
+def latest_signal_date(frame: pd.DataFrame) -> pd.Timestamp:
+    """Return the newest completed signal date, skipping a partial month."""
 
-    frame = model_table.copy()
-    frame["signal_date"] = pd.to_datetime(frame["signal_date"])
-    numeric, categories = available_features(frame)
     signal_dates = sorted(frame["signal_date"].dropna().unique())
     if not signal_dates:
         raise ModelDataError("the model table contains no signal dates")
@@ -483,24 +487,69 @@ def latest_predictions(
     if newest_date.normalize() < expected_month_end.normalize():
         if len(signal_dates) < 2:
             raise ModelDataError("no completed signal month is available")
-        latest_date = pd.Timestamp(signal_dates[-2])
-    else:
-        latest_date = newest_date
+        return pd.Timestamp(signal_dates[-2])
+    return newest_date
+
+
+def latest_predictions(
+    model_table: pd.DataFrame,
+    model_name: str = HEADLINE_MODEL,
+) -> pd.DataFrame:
+    """Train on every labeled past row and rank the newest completed month.
+
+    Regression models score a sector by its predicted excess return. The
+    classifier scores it by the probability of finishing in the top three.
+    The two are not comparable as numbers, only as an ordering, which is why
+    `score_type` travels with the result.
+    """
+
+    frame = model_table.copy()
+    frame["signal_date"] = pd.to_datetime(frame["signal_date"])
+    numeric, categories = available_features(frame)
+    latest_date = latest_signal_date(frame)
     current = frame[frame["signal_date"] == latest_date].copy()
-    train = training_rows_available_as_of(frame, latest_date)
+
+    classifying = model_name in CLASSIFIER_MODELS
+    target = TOP3_TARGET if classifying else TARGET
+    train = training_rows_available_as_of(frame, latest_date, target=target)
     if train.empty or current.empty:
         raise ModelDataError("latest predictions need past labels and current rows")
 
-    model = make_model(model_name, numeric, categories)
     features = [*numeric, *categories]
-    model.fit(train[features], train[TARGET])
+    if classifying:
+        model = make_top3_classifier(numeric, categories)
+        model.fit(train[features], train[target].astype(int))
+        score = model.predict_proba(current[features])[:, 1]
+        score_type = "top3_probability"
+    else:
+        model = make_model(model_name, numeric, categories)
+        model.fit(train[features], train[target])
+        score = model.predict(current[features])
+        score_type = "excess_return"
+
     output = current[["signal_date", "signal_month", "ticker"]].copy()
-    output["predicted_excess_return"] = model.predict(current[features])
-    output["predicted_rank"] = output["predicted_excess_return"].rank(
-        method="min", ascending=False
-    ).astype(int)
-    cutoff = output["predicted_excess_return"].nlargest(3).min()
-    output["selected_top3"] = output["predicted_excess_return"].ge(cutoff)
+    output["model_name"] = model_name
+    output["score_type"] = score_type
+    output["predicted_score"] = score
+    output["predicted_rank"] = (
+        output["predicted_score"].rank(method="min", ascending=False).astype(int)
+    )
+    cutoff = output["predicted_score"].nlargest(3).min()
+    output["selected_top3"] = output["predicted_score"].ge(cutoff)
     return output.sort_values(
-        ["predicted_excess_return", "ticker"], ascending=[False, True]
+        ["predicted_score", "ticker"], ascending=[False, True]
     ).reset_index(drop=True)
+
+
+def latest_predictions_by_model(
+    model_table: pd.DataFrame,
+    model_names: Sequence[str] = LATEST_SIGNAL_MODELS,
+) -> pd.DataFrame:
+    """Rank the newest completed month once per model.
+
+    No single model earned the right to speak for the project, so the signal
+    file reports all of them and lets the disagreement show.
+    """
+
+    frames = [latest_predictions(model_table, name) for name in model_names]
+    return pd.concat(frames, ignore_index=True)
