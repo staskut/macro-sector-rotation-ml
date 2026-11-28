@@ -214,6 +214,21 @@ tempCodeRunnerFile.py
 # PyPI configuration file
 .pypirc
 
+# Project data and generated artifacts
+# These are anchored to the repository root with a leading slash. An unanchored
+# "data/" would also ignore src/sector_rotation/data/, which is source code.
+/data/
+/artifacts/
+/reports/*.csv
+/reports/*.parquet
+/reports/figures/*.png
+/reports/figures/*.html
+
+# Local editor and operating-system files
+.DS_Store
+.vscode/
+.idea/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/
