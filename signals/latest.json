@@ -1,0 +1,248 @@
+{
+  "agreed_by_every_model": [
+    "XLK"
+  ],
+  "code_commit": "092971dc881659df20e8fb24a491ef509a40bd44",
+  "execution_rule": "Buy the headline selection in equal weight at the open of the next trading day after signal_date, hold until the next signal.",
+  "features_file": "2026-11-30_features.csv",
+  "features_sha256": "a5c85250aea67b51ebe4083ac06c58feb4785414007c997ab712a624e50b9666",
+  "generated_at": "2026-12-01T11:59:36.407270+00:00",
+  "headline_model": "logistic_top3",
+  "headline_selection": [
+    "XLK",
+    "XLY",
+    "XLU"
+  ],
+  "models": {
+    "decision_tree": {
+      "ranking": [
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLB"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLE"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLF"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLI"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLK"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLP"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLU"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLV"
+        },
+        {
+          "rank": 1,
+          "score": 0.00027434551616816984,
+          "ticker": "XLY"
+        }
+      ],
+      "score_type": "excess_return",
+      "selected": [
+        "XLB",
+        "XLE",
+        "XLF",
+        "XLI",
+        "XLK",
+        "XLP",
+        "XLU",
+        "XLV",
+        "XLY"
+      ]
+    },
+    "logistic_top3": {
+      "ranking": [
+        {
+          "rank": 1,
+          "score": 0.6306113960276811,
+          "ticker": "XLK"
+        },
+        {
+          "rank": 2,
+          "score": 0.5350269571659456,
+          "ticker": "XLY"
+        },
+        {
+          "rank": 3,
+          "score": 0.49017332871932534,
+          "ticker": "XLU"
+        },
+        {
+          "rank": 4,
+          "score": 0.48668894297037846,
+          "ticker": "XLI"
+        },
+        {
+          "rank": 5,
+          "score": 0.4807296524282615,
+          "ticker": "XLP"
+        },
+        {
+          "rank": 6,
+          "score": 0.4694970124486701,
+          "ticker": "XLE"
+        },
+        {
+          "rank": 7,
+          "score": 0.45985214995628587,
+          "ticker": "XLF"
+        },
+        {
+          "rank": 8,
+          "score": 0.44808684601163873,
+          "ticker": "XLB"
+        },
+        {
+          "rank": 9,
+          "score": 0.4267457140207487,
+          "ticker": "XLV"
+        }
+      ],
+      "score_type": "top3_probability",
+      "selected": [
+        "XLK",
+        "XLY",
+        "XLU"
+      ]
+    },
+    "random_forest": {
+      "ranking": [
+        {
+          "rank": 1,
+          "score": 0.020667181484778134,
+          "ticker": "XLK"
+        },
+        {
+          "rank": 2,
+          "score": 0.01627006225875823,
+          "ticker": "XLE"
+        },
+        {
+          "rank": 3,
+          "score": 0.011756732022278093,
+          "ticker": "XLB"
+        },
+        {
+          "rank": 4,
+          "score": 0.010943942304877963,
+          "ticker": "XLI"
+        },
+        {
+          "rank": 5,
+          "score": 0.009780868027430608,
+          "ticker": "XLU"
+        },
+        {
+          "rank": 6,
+          "score": 0.009424895051843138,
+          "ticker": "XLV"
+        },
+        {
+          "rank": 7,
+          "score": 0.008341431320427008,
+          "ticker": "XLF"
+        },
+        {
+          "rank": 8,
+          "score": 0.00803967092368352,
+          "ticker": "XLP"
+        },
+        {
+          "rank": 9,
+          "score": 0.006559485602982008,
+          "ticker": "XLY"
+        }
+      ],
+      "score_type": "excess_return",
+      "selected": [
+        "XLK",
+        "XLE",
+        "XLB"
+      ]
+    },
+    "ridge": {
+      "ranking": [
+        {
+          "rank": 1,
+          "score": 0.04001588644778599,
+          "ticker": "XLK"
+        },
+        {
+          "rank": 2,
+          "score": 0.02330538996427809,
+          "ticker": "XLI"
+        },
+        {
+          "rank": 3,
+          "score": 0.0231705659970407,
+          "ticker": "XLE"
+        },
+        {
+          "rank": 4,
+          "score": 0.022586342076173112,
+          "ticker": "XLY"
+        },
+        {
+          "rank": 5,
+          "score": 0.02122950416742081,
+          "ticker": "XLB"
+        },
+        {
+          "rank": 6,
+          "score": 0.020092371190914022,
+          "ticker": "XLP"
+        },
+        {
+          "rank": 7,
+          "score": 0.01976061171185559,
+          "ticker": "XLU"
+        },
+        {
+          "rank": 8,
+          "score": 0.019219928551587665,
+          "ticker": "XLF"
+        },
+        {
+          "rank": 9,
+          "score": 0.015696011842393172,
+          "ticker": "XLV"
+        }
+      ],
+      "score_type": "excess_return",
+      "selected": [
+        "XLK",
+        "XLI",
+        "XLE"
+      ]
+    }
+  },
+  "schema_version": 1,
+  "signal_date": "2026-11-30",
+  "signal_month": "2026-11",
+  "training_rule": "Each model is refitted on every labelled row whose holding period ended on or before signal_date. No future row is used."
+}
